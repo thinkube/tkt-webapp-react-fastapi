@@ -21,8 +21,9 @@ platform_version:
 # Tandem then found their Antora marker and pointed the app's own
 # documentation promise inside them.
 #
-# The list below is Copier's own default, plus this template's pages. A
-# file named here stays in the template; everything else is the app's.
+# The list below is Copier's own default, plus this template's pages and
+# the GitHub workflow that publishes its deploy page. A file named here
+# stays in the template; everything else is the app's.
 _exclude:
   - copier.yml
   - copier.yaml
@@ -33,3 +34,4 @@ _exclude:
   - .DS_Store
   - .svn
   - template-docs
+  - .github

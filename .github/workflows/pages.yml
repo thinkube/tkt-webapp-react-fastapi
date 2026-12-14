@@ -1,0 +1,55 @@
+# Copyright Alejandro Martínez Corriá and the Thinkube contributors
+# SPDX-License-Identifier: MIT
+
+# Publishes the template's deploy page (template-docs/index.html and
+# deploy.html) at https://thinkube.github.io/tkt-webapp-react-fastapi/.
+# Only the two pages are published; the Antora pages in template-docs/modules
+# are built into the Thinkube documentation site, not here.
+name: Deploy page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - template-docs/index.html
+      - template-docs/deploy.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Collect the deploy page
+        run: |
+          mkdir -p site
+          cp template-docs/index.html template-docs/deploy.html site/
+          touch site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
